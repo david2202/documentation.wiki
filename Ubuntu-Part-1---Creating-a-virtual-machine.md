@@ -37,4 +37,4 @@ This first post will deal with installing Oracle Virtual Box and creating an emp
 
 So now you have an empty virtual machine, ready to have the operating system installed.  
 
-Next Part 2 - Installing Ubuntu on the VM
+Next Part 2 - [[Installing Ubuntu on the VM|Ubuntu Part 2 Installing Ubuntu on the VM]]
