@@ -27,4 +27,4 @@
 
 Congratulations, you now have an Ubuntu desktop up and running. In the next post, we will configure the desktop to get networking through the Australia Post proxy and install some development software 
 
-Next Part 3 - Configuring Ubuntu
+Next Part 3 - [[Configuring Ubuntu|Ubuntu Part 3 Configuring Ubuntu]]
