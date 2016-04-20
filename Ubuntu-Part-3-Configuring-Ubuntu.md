@@ -69,4 +69,4 @@ You should now have a Ubuntu virtual machine, with the following key features:
 * A shared directory for transferring files between Windows and Ubuntu
 * Access to the internet
 
-Next Part 4 - Software
+Next Part 4 - [[Software|Ubuntu Part 4 Software]]
