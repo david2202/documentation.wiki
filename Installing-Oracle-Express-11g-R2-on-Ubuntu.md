@@ -35,14 +35,19 @@ This post is based on the instructions at [https://community.oracle.com/message/
 13. Start Ubuntu
 14. Open a terminal window (ctrl-alt-T)
 15. Issue the following command to install the pre-requisite software
+
     ```bash
     sudo apt-get install alien libaio1 unixodbc
     ```
-16.Switch to the root user
+
+16. Switch to the root user
+
     ```bash
     sudo su -
     ```
-17.Copy and paste the following directly into the terminal window
+
+17. Copy and paste the following directly into the terminal window
+
     ```bash
     cat > /etc/sysctl.d/60-oracle.conf <<-EOF
     # Oracle 11g XE kernel parameters
@@ -53,8 +58,10 @@ This post is based on the instructions at [https://community.oracle.com/message/
     kernel.shmmax=107374183
     EOF
     ```
+
 18. Note that the kernal.shmmax property is the total amount of RAM available to a single process.  As Oracle Express as a limit of 1GB the above should be sufficient
 19. Load the new kernel parameters
+
     ```bash
     sudo service procps start
     sudo sysctl -q fs.file-max
@@ -62,7 +69,9 @@ This post is based on the instructions at [https://community.oracle.com/message/
     sudo sysctl -q net.ipv4.ip_local_port_range
     sudo sysctl -q kernel.sem
     ```
+
 20. If you built the virtual machine from scratch following the instructions above, you should already have an ext3 partition mounted at /u01.  If you didn't, and you resized/moved/created a new ext3 partition for the install using gparted then you need to ensure that it is automatically mounted
+
     ```bash
     uuid=`blkid | grep ext3 | awk '{print $2}'`
     uuid=`echo $uuid | tr -d '\042'`
@@ -70,17 +79,23 @@ This post is based on the instructions at [https://community.oracle.com/message/
     echo "$uuid  /u01  ext3  errors=remount-ro 0 1" >> /etc/fstab
     reboot
     ```
+
 21. Open a terminal window (ctrl-alt-T) and verify the u01 filesystem
+
     ```bash
     df -h /u01
     ```
+
 22. Oracle 11gR2 XE under Ubuntu 11.10 will result in "ORA-00845: MEMORY_TARGET not support on this system" either at Oracle database startup or during the initial installation. Ubuntu 11.10 and later uses a new version of the "systemd" system and session manager and has migrated away from /dev/shm and other common directories in favor of /run.
 There are several ways how to address the problem. You can either enable /dev/shm shared memory, or change the default memory management of Oracle 11g from AMM (Automatic Memory Management) to ASMM (Automatic Shared Memory Management) as it was in used the previous 10g version. Since AMM is one of the new features of 11g, the following will show you how to make to make AMM work.
 23. Switch to the root user
+
     ```bash
     sudo su -
     ```
-24.Copy and paste the following directly into the terminal window (note that this is slightly different for Ubuntu 12.04 from what is in the online instructions linked above)
+
+24. Copy and paste the following directly into the terminal window (note that this is slightly different for Ubuntu 12.04 from what is in the online instructions linked above)
+
     ```bash
     cat > /etc/init.d/oracle-shm <<-EOF
     #! /bin/sh
@@ -122,13 +137,17 @@ There are several ways how to address the problem. You can either enable /dev/sh
     ### END INIT INFO
     EOF
     ```
+
 25. Install the oracle-shm script and restart
+
     ```bash
     chmod 755 /etc/init.d/oracle-shm
     update-rc.d oracle-shm defaults 01 99
     reboot
     ```
+
 26. Open a terminal window (ctrl-alt-T) and verify that /dev/shm is now mounted
+
     ```bash
     sudo cat /etc/mtab | grep shm
     ```
@@ -137,27 +156,37 @@ There are several ways how to address the problem. You can either enable /dev/sh
     none /dev/shm tmpfs rw,nosuid,nodev 0 0
     /dev/shm /run/shm none rw,bind 0 0
     ```
+
 27. Check the available shared memory space (this should be 50% of the available RAM)
+
     ```bash
     sudo df -h /run/shm
     ```
-28.The Oracle installer is distributed as an RPM which is not suitable for use with Ubuntu which is Debian based.  The following commands will unzip the download and convert the RPM to a debian installer
+
+28. The Oracle installer is distributed as an RPM which is not suitable for use with Ubuntu which is Debian based.  The following commands will unzip the download and convert the RPM to a debian installer
+
     ```bash
     unzip /media/sf_junk/Ubuntu\ setup\ files/oracle-xe-11.2.0-1.0.x86_64.rpm.zip
     cd Disk1
     sudo alien --to-deb --scripts oracle-xe-11.2.0-1.0.x86_64.rpm
     rm oracle-xe-11.2.0-1.0.x86_64.rpm
     ```
-29.The following needs to be set for compatability with the installer
+
+29. The following needs to be set for compatability with the installer
+
     ```bash
     sudo ln -s /usr/bin/awk /bin/awk
     sudo mkdir /var/lock/subsys
     ```
-30.Ubuntu uses different tools to manage services and system startup scripts. The "chkconfig" tool required by the Oracle installer is not available in Ubuntu. The following will create a file to simulate the "chkconfig" tool.  Switch to the root user
+
+30. Ubuntu uses different tools to manage services and system startup scripts. The "chkconfig" tool required by the Oracle installer is not available in Ubuntu. The following will create a file to simulate the "chkconfig" tool.  Switch to the root user
+
     ```bash
     sudo su -
     ```
-31.Paste the following directly into the terminal window
+
+31. Paste the following directly into the terminal window
+
     ```bash
     cat > /sbin/chkconfig <<-EOF
     #!/bin/bash
@@ -180,40 +209,56 @@ There are several ways how to address the problem. You can either enable /dev/sh
     update-rc.d oracle-xe defaults 80 01
     EOF
     ```
-32.Exit root
+
+32. Exit root
+
     ```bash
     exit
     ```
-33.Set the correct execute permissions
+
+33. Set the correct execute permissions
+
     ```bash
     sudo chmod 755 /sbin/chkconfig
     ```
-34.Run the Oracle installer
+
+34. Run the Oracle installer
+
     ```bash
     sudo dpkg --install ./oracle-xe_11.2.0-2_amd64.deb
     ```
-35.Complete the configuration
+
+35. Complete the configuration
+
     ```bash
     sudo /etc/init.d/oracle-xe configure
     ```
-36.In most cases (except password) accept the default values unless you have a reason to change them
+
+36. In most cases (except password) accept the default values unless you have a reason to change them
+
     ```bash
     HTTP port: 8080
     DB Listener port: 1521
     Start on boot: Y
     ```
-37.A successful configure looks as follows
+
+37. A successful configure looks as follows
+
     ```
     Starting Oracle Net Listener...Done
     Configuring database...Done
     Starting Oracle Database 11g Express Edition instance...Done
     Installation completed successfully.
     ```
-38.Set a password for the oracle user account
+
+38. Set a password for the oracle user account
+
     ```bash
     sudo passwd oracle
     ```
-39.In order to use sqlplus and other tools, the Oracle account requires specific environment variables. The following will set these variables automatically at every Oracle login:
+
+39. In order to use sqlplus and other tools, the Oracle account requires specific environment variables. The following will set these variables automatically at every Oracle login:
+
     ```bash
     su - oracle
     cp /etc/skel/.bash_logout ./
@@ -222,18 +267,24 @@ There are several ways how to address the problem. You can either enable /dev/sh
     echo "" >>./.profile
     echo '. /u01/app/oracle/product/11.2.0/xe/bin/oracle_env.sh' >>./.profile
     ```
-40.By default, the Oracle Database XE graphical user interface is only available at the local server, but not remotely. The following will enable remote logins:
+
+40. By default, the Oracle Database XE graphical user interface is only available at the local server, but not remotely. The following will enable remote logins:
+
     ```bash
     su - oracle
     sqlplus / as sysdba
     SQL> EXEC DBMS_XDB.SETLISTENERLOCALACCESS(FALSE);
     exit
     ```
-41.The Oracle XE menu under the previous Gnome Classic desktop shows several useful scripts to backup the database, start and stop the database, etc. Under the Unity based desktop this menu is not available. Perform the following steps to modify and copy the scripts as outlined below. The start and stop database scripts will also be modified to perform a progress feedback. Switch to the root user
+
+41. The Oracle XE menu under the previous Gnome Classic desktop shows several useful scripts to backup the database, start and stop the database, etc. Under the Unity based desktop this menu is not available. Perform the following steps to modify and copy the scripts as outlined below. The start and stop database scripts will also be modified to perform a progress feedback. Switch to the root user
+
     ```bash
     sudo su -
     ```
-42.Convert desktop files
+
+42. Convert desktop files
+
     ```bash
     cd /usr/share/applications
     sed -i 's/Categories.*/Categories=Database;Office;Development;/g' oraclexe*
@@ -243,7 +294,9 @@ There are several ways how to address the problem. You can either enable /dev/sh
     sed -i 's/Terminal=false/Terminal=true/g' oraclexe-startdb.desktop
     sed -i 's/Terminal=false/Terminal=true/g' oraclexe-stopdb.desktop
     ```
-43.Fix the launcher scripts to work with chrome
+
+43. Fix the launcher scripts to work with chrome
+
     ```bash
     cd /u01/app/oracle/product/11.2.0/xe/config/scripts
     sed -i 's/for i in/for i in google-chrome-stable/' gettingstarted.sh
@@ -251,12 +304,16 @@ There are several ways how to address the problem. You can either enable /dev/sh
     sed -i 's/for i in/for i in google-chrome-stable/' readdocumentation.sh
     sed -i 's/for i in/for i in google-chrome-stable/' registerforonlineforum.sh
     ```
-44.Exit from the root user and switch to the oracle user
+
+44. Exit from the root user and switch to the oracle user
+
     ```bash
     exit
     su - oracle
     ```
-45.Modify database start and stop scripts
+
+45. Modify database start and stop scripts
+
     ```bash
     cd /u01/app/oracle/product/11.2.0/xe/config/scripts
     cp startdb.sh start.sh_orig
@@ -264,31 +321,44 @@ There are several ways how to address the problem. You can either enable /dev/sh
     sed -i 's/>.*//g' startdb.sh
     sed -i 's/>.*//g' stopdb.sh
     ```
-46.You will need SYSDBA privileges and set Oracle environment variables in order to use your regular user account. Login to your regular user account:
+
+46. You will need SYSDBA privileges and set Oracle environment variables in order to use your regular user account. Login to your regular user account:
+
     ```bash
     su - david
     ```
-47.Add yourself to the dba group
+
+47. Add yourself to the dba group
+
     ```bash
     sudo usermod -a -G dba david
     ```
-48.Update your profile to automatically set the necessary Oracle environment variables
+
+48. Update your profile to automatically set the necessary Oracle environment variables
+
     ```bash
     echo "" >>./.profile
     echo '. /u01/app/oracle/product/11.2.0/xe/bin/oracle_env.sh' >>./.profile
     ```
-49.Update your Desktop folder to contain useful Oracle XE scripts
+
+49. Update your Desktop folder to contain useful Oracle XE scripts
+
     ```bash
     cp /usr/share/applications/oraclexe* ~/Desktop
     chmod 750 ~/Desktop/oraclexe*
     ```
-50.To verify success re-login and try "sqlplus"
+
+50. To verify success re-login and try "sqlplus"
+
     ```bash
     sqlplus / as sysdba
     ```
-51.Cleanup the installer
+
+51. Cleanup the installer
+
     ```bash
     rm -rf ~/Disk1
     sudo rm /sbin/chkconfig 
     ```
-52.For tips and troubleshooting, refer to the original instructions [here](https://community.oracle.com/message/9950220).
+
+52. For tips and troubleshooting, refer to the original instructions [here](https://community.oracle.com/message/9950220).
