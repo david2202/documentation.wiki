@@ -71,4 +71,4 @@ In this post, we will customise the software that is installed with Ubuntu.  Thi
     sudo apt-get autoremove
     ```
 
-Next Part 5 - Java Installation
+Next Part 5 - [[Java Installation|Ubuntu Part 5 Java]]
